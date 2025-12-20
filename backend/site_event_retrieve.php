@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/config.php';
-
 $mysqli = db_connect();
 
 // Get all SITE events ordered by datetime (newest first)
@@ -40,3 +39,4 @@ echo json_encode([
     'data' => $events,
     'count' => count($events)
 ]);
+

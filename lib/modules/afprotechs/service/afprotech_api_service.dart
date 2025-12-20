@@ -16,8 +16,10 @@ class AfprotechApiService {
 
         // Use very short timeout for local servers, reasonable for online servers
         final isOnlineServer = url.contains('103.125.219.236');
-        final timeout = isOnlineServer ? 10 : 1; // 1 second for local, 10 for online
-        
+        final timeout = isOnlineServer
+            ? 10
+            : 1; // 1 second for local, 10 for online
+
         final response = await http
             .get(
               Uri.parse(url),
@@ -27,9 +29,7 @@ class AfprotechApiService {
                 'Cache-Control': 'no-cache',
               },
             )
-            .timeout(
-              Duration(seconds: timeout),
-            );
+            .timeout(Duration(seconds: timeout));
 
         // Response received
 
@@ -45,10 +45,11 @@ class AfprotechApiService {
       } catch (e) {
         lastError = e.toString();
         // Failed to connect to URL
-        
+
         // In production mode, skip local servers quickly if they fail
         final currentUrl = urls[i];
-        if (AfprotechApiConfig.isProduction && !currentUrl.contains('103.125.219.236')) {
+        if (AfprotechApiConfig.isProduction &&
+            !currentUrl.contains('103.125.219.236')) {
           print('⚠️ Skipping local server in production mode: $currentUrl');
         }
         continue;
@@ -67,10 +68,12 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url = urls[i];
-        
+
         // Use very short timeout for local servers, reasonable for online servers
         final isOnlineServer = url.contains('103.125.219.236');
-        final timeout = isOnlineServer ? 10 : 1; // 1 second for local, 10 for online
+        final timeout = isOnlineServer
+            ? 10
+            : 1; // 1 second for local, 10 for online
 
         final response = await http
             .get(Uri.parse(url), headers: {'Content-Type': 'application/json'})
@@ -365,8 +368,10 @@ class AfprotechApiService {
 
         // Use very short timeout for local servers, reasonable for online servers
         final isOnlineServer = url.contains('103.125.219.236');
-        final timeout = isOnlineServer ? 10 : 1; // 1 second for local, 10 for online
-        
+        final timeout = isOnlineServer
+            ? 10
+            : 1; // 1 second for local, 10 for online
+
         final response = await http
             .get(
               Uri.parse(url),
@@ -542,7 +547,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         String url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_get_reviews.php?product_id=$productId';
+            '${urls[i]}/backend/afprotechs_get_reviews.php?product_id=$productId';
         if (currentStudentId != null && currentStudentId.isNotEmpty) {
           url += '&current_student_id=$currentStudentId';
         }
@@ -586,7 +591,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_create_review.php';
+            '${urls[i]}/backend/afprotechs_create_review.php';
 
         final response = await http
             .post(
@@ -627,7 +632,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_update_review.php';
+            '${urls[i]}/backend/afprotechs_update_review.php';
 
         final response = await http
             .post(
@@ -666,7 +671,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_delete_review.php';
+            '${urls[i]}/backend/afprotechs_delete_review.php';
 
         final response = await http
             .post(
@@ -698,68 +703,93 @@ class AfprotechApiService {
 
     // Check if it's already a full URL
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      // Extract the path part after the domain
+      // Extract the path part and filename
       final uri = Uri.parse(imagePath);
-
-      // Generate alternative URLs by replacing the base URL
-      final baseUrls = [
-        'http://192.168.1.187/societrees_web', // Current WiFi IP
-        'http://103.125.219.236/societrees_web',
-        'http://103.125.219.236',
-        'http://192.168.1.125/societrees_web', // Old IP as fallback
-        'http://localhost/societrees_web',
-      ];
+      final filename = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
 
       List<String> urls = [imagePath]; // Include original URL first
 
-      for (String baseUrl in baseUrls) {
-        // Replace the base URL part with alternatives
-        final alternativeUrl = imagePath.replaceFirst(
-          '${uri.scheme}://${uri.host}${uri.port != 80 && uri.port != 443 ? ':${uri.port}' : ''}',
-          baseUrl,
+      // Add alternative paths for the same filename
+      if (filename.isNotEmpty) {
+        // Try centralized_societree structure (NEW - PRIORITY)
+        urls.add(
+          'http://103.125.219.236/centralized_societree/uploads/afprotech_products/$filename',
         );
-        if (alternativeUrl != imagePath) {
-          urls.add(alternativeUrl);
-        }
+        urls.add(
+          'http://192.168.1.187/centralized_societree/uploads/afprotech_products/$filename',
+        );
+
+        // Try societrees_web structure (OLD - FALLBACK)
+        urls.add(
+          'http://103.125.219.236/societrees_web/modules/afprotech/uploads/products/$filename',
+        );
+        urls.add(
+          'http://192.168.1.187/societrees_web/modules/afprotech/uploads/products/$filename',
+        );
+
+        // Try direct uploads folder
+        urls.add('http://103.125.219.236/uploads/afprotech_products/$filename');
+        urls.add('http://192.168.1.187/uploads/afprotech_products/$filename');
+
+        // Try localhost fallbacks
+        urls.add(
+          'http://localhost/centralized_societree/uploads/afprotech_products/$filename',
+        );
+        urls.add(
+          'http://localhost/societrees_web/modules/afprotech/uploads/products/$filename',
+        );
       }
 
       return urls;
     }
 
-    // Original logic for relative paths
-    final baseUrls = [
-      'http://192.168.1.187/societrees_web', // Current WiFi IP
-      'http://103.125.219.236/societrees_web',
-      'http://103.125.219.236',
-      'http://192.168.1.125/societrees_web', // Old IP as fallback
-      'http://localhost/societrees_web',
-    ];
-
+    // For relative paths, try multiple server structures
+    final filename = imagePath.split('/').last;
     List<String> urls = [];
 
-    for (String baseUrl in baseUrls) {
-      // Try the direct path as stored in database
-      urls.add('$baseUrl/modules/afprotech/$imagePath');
+    // Get base URLs from config and try different image path structures
+    final baseUrls = AfprotechApiConfig.getBaseUrls();
 
-      // Try with uploads/products prefix if not already included
-      if (!imagePath.startsWith('uploads/products/')) {
-        urls.add('$baseUrl/modules/afprotech/uploads/products/$imagePath');
+    for (String baseUrl in baseUrls) {
+      // NEW: Try centralized_societree structure first (PRIORITY)
+      if (baseUrl.contains('centralized_societree') ||
+          !baseUrl.contains('societrees_web')) {
+        urls.add('$baseUrl/uploads/afprotech_products/$filename');
+        urls.add('$baseUrl/$imagePath');
       }
 
-      // Try just the filename in uploads/products
-      final filename = imagePath.split('/').last;
-      urls.add('$baseUrl/modules/afprotech/uploads/products/$filename');
-
-      // Try without modules/afprotech prefix (direct server path)
-      urls.add('$baseUrl/$imagePath');
-
-      // Try in root uploads folder
-      if (!imagePath.startsWith('uploads/')) {
-        urls.add('$baseUrl/uploads/products/$imagePath');
+      // OLD: Try societrees_web structure (FALLBACK)
+      if (baseUrl.contains('societrees_web')) {
+        urls.add('$baseUrl/modules/afprotech/uploads/products/$filename');
+        urls.add('$baseUrl/$imagePath');
       }
     }
 
-    return urls;
+    // Add specific fallback URLs for common server structures
+    urls.addAll([
+      // Primary online server - centralized_societree structure
+      'http://103.125.219.236/centralized_societree/uploads/afprotech_products/$filename',
+      'http://103.125.219.236/uploads/afprotech_products/$filename',
+
+      // Primary online server - societrees_web structure (fallback)
+      'http://103.125.219.236/societrees_web/modules/afprotech/uploads/products/$filename',
+
+      // Local development servers
+      'http://192.168.1.187/centralized_societree/uploads/afprotech_products/$filename',
+      'http://192.168.1.187/societrees_web/modules/afprotech/uploads/products/$filename',
+      'http://localhost/centralized_societree/uploads/afprotech_products/$filename',
+      'http://localhost/societrees_web/modules/afprotech/uploads/products/$filename',
+    ]);
+
+    // Remove duplicates while preserving order
+    final uniqueUrls = <String>[];
+    for (String url in urls) {
+      if (!uniqueUrls.contains(url)) {
+        uniqueUrls.add(url);
+      }
+    }
+
+    return uniqueUrls;
   }
 
   // Create a new order
@@ -772,13 +802,16 @@ class AfprotechApiService {
     required String deliveryLocation,
     String? message,
   }) async {
-    final urls = [
-      'http://103.125.219.236/societrees_web/modules/afprotech/backend/afprotechs_create_order.php', // ONLINE FIRST
-      'http://103.125.219.236/modules/afprotech/backend/afprotechs_create_order.php',
-      'http://192.168.1.187/societrees_web/modules/afprotech/backend/afprotechs_create_order.php',
-      'http://192.168.1.125/societrees_web/modules/afprotech/backend/afprotechs_create_order.php',
-      'http://localhost/societrees_web/modules/afprotech/backend/afprotechs_create_order.php',
-    ];
+    final baseUrls = AfprotechApiConfig.getBaseUrls();
+    final urls = baseUrls.map((baseUrl) => '$baseUrl/backend/afprotechs_create_order.php').toList();
+    
+    // Add fallback URLs for backward compatibility
+    urls.addAll([
+      'http://103.125.219.236/backend/afprotechs_create_order.php',
+      'http://103.125.219.236/societrees_web/backend/afprotechs_create_order.php',
+      'http://192.168.1.187/societrees_web/backend/afprotechs_create_order.php',
+      'http://localhost/societrees_web/backend/afprotechs_create_order.php',
+    ]);
 
     for (int i = 0; i < urls.length; i++) {
       try {
@@ -828,13 +861,16 @@ class AfprotechApiService {
     String studentId, {
     String? type,
   }) async {
-    final urls = [
-      'http://103.125.219.236/societrees_web/modules/afprotech/backend/afprotechs_get_user_orders.php', // ONLINE FIRST
-      'http://103.125.219.236/modules/afprotech/backend/afprotechs_get_user_orders.php',
-      'http://192.168.1.187/societrees_web/modules/afprotech/backend/afprotechs_get_user_orders.php',
-      'http://192.168.1.125/societrees_web/modules/afprotech/backend/afprotechs_get_user_orders.php',
-      'http://localhost/societrees_web/modules/afprotech/backend/afprotechs_get_user_orders.php',
-    ];
+    final baseUrls = AfprotechApiConfig.getBaseUrls();
+    final urls = baseUrls.map((baseUrl) => '$baseUrl/backend/afprotechs_get_user_orders.php').toList();
+    
+    // Add fallback URLs for backward compatibility
+    urls.addAll([
+      'http://103.125.219.236/backend/afprotechs_get_user_orders.php',
+      'http://103.125.219.236/societrees_web/backend/afprotechs_get_user_orders.php',
+      'http://192.168.1.187/societrees_web/backend/afprotechs_get_user_orders.php',
+      'http://localhost/societrees_web/backend/afprotechs_get_user_orders.php',
+    ]);
 
     for (int i = 0; i < urls.length; i++) {
       try {
@@ -890,13 +926,16 @@ class AfprotechApiService {
   static Future<List<Map<String, dynamic>>> getUserSales(
     String studentId,
   ) async {
-    final urls = [
-      'http://103.125.219.236/societrees_web/modules/afprotech/backend/afprotechs_get_sales.php',
-      'http://103.125.219.236/modules/afprotech/backend/afprotechs_get_sales.php',
-      'http://192.168.1.187/societrees_web/modules/afprotech/backend/afprotechs_get_sales.php',
-      'http://192.168.1.125/societrees_web/modules/afprotech/backend/afprotechs_get_sales.php',
-      'http://localhost/societrees_web/modules/afprotech/backend/afprotechs_get_sales.php',
-    ];
+    final baseUrls = AfprotechApiConfig.getBaseUrls();
+    final urls = baseUrls.map((baseUrl) => '$baseUrl/backend/afprotechs_get_sales.php').toList();
+    
+    // Add fallback URLs for backward compatibility
+    urls.addAll([
+      'http://103.125.219.236/backend/afprotechs_get_sales.php',
+      'http://103.125.219.236/societrees_web/backend/afprotechs_get_sales.php',
+      'http://192.168.1.187/societrees_web/backend/afprotechs_get_sales.php',
+      'http://localhost/societrees_web/backend/afprotechs_get_sales.php',
+    ]);
 
     for (int i = 0; i < urls.length; i++) {
       try {
@@ -952,13 +991,16 @@ class AfprotechApiService {
 
   // Cancel an order
   static Future<Map<String, dynamic>> cancelOrder(int orderId) async {
-    final urls = [
-      'http://103.125.219.236/societrees_web/modules/afprotech/backend/afprotechs_update_order_status.php',
-      'http://103.125.219.236/modules/afprotech/backend/afprotechs_update_order_status.php',
-      'http://192.168.1.187/societrees_web/modules/afprotech/backend/afprotechs_update_order_status.php',
-      'http://192.168.1.125/societrees_web/modules/afprotech/backend/afprotechs_update_order_status.php',
-      'http://localhost/societrees_web/modules/afprotech/backend/afprotechs_update_order_status.php',
-    ];
+    final baseUrls = AfprotechApiConfig.getBaseUrls();
+    final urls = baseUrls.map((baseUrl) => '$baseUrl/backend/afprotechs_update_order_status.php').toList();
+    
+    // Add fallback URLs for backward compatibility
+    urls.addAll([
+      'http://103.125.219.236/backend/afprotechs_update_order_status.php',
+      'http://103.125.219.236/societrees_web/backend/afprotechs_update_order_status.php',
+      'http://192.168.1.187/societrees_web/backend/afprotechs_update_order_status.php',
+      'http://localhost/societrees_web/backend/afprotechs_update_order_status.php',
+    ]);
 
     for (int i = 0; i < urls.length; i++) {
       try {
@@ -1017,8 +1059,7 @@ class AfprotechApiService {
 
     for (int i = 0; i < urls.length; i++) {
       try {
-        final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_submit_student_product.php';
+        final url = '${urls[i]}/backend/afprotechs_submit_student_product.php';
         print('📦 Attempting to submit product via: $url');
 
         final requestBody = {
@@ -1085,7 +1126,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         String url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_get_reports_data.php?type=$type';
+            '${urls[i]}/backend/afprotechs_get_reports_data.php?type=$type';
         if (dateFrom != null && dateFrom.isNotEmpty) {
           url += '&date_from=$dateFrom';
         }
@@ -1136,7 +1177,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_get_notifications.php?student_id=$studentId';
+            '${urls[i]}/backend/afprotechs_get_notifications.php?student_id=$studentId';
         print('🔔 Attempting to get notifications from: $url');
 
         final response = await http
@@ -1181,7 +1222,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_mark_notification_read.php';
+            '${urls[i]}/backend/afprotechs_mark_notification_read.php';
         print('🔔 Attempting to mark notification read via: $url');
 
         final response = await http
@@ -1220,7 +1261,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_get_team_shares.php?student_id=$studentId';
+            '${urls[i]}/backend/afprotechs_get_team_shares.php?student_id=$studentId';
         print('🤝 Attempting to get team shares from: $url');
 
         final response = await http
@@ -1264,7 +1305,7 @@ class AfprotechApiService {
     for (int i = 0; i < urls.length; i++) {
       try {
         final url =
-            '${urls[i]}/modules/afprotech/backend/afprotechs_get_student_product_sales.php?student_id=$studentId';
+            '${urls[i]}/backend/afprotechs_get_student_product_sales.php?student_id=$studentId';
         print('💰 Attempting to get student product sales from: $url');
 
         final response = await http
@@ -1296,5 +1337,75 @@ class AfprotechApiService {
     }
 
     throw Exception('Unable to load student product sales: $lastError');
+  }
+
+  // Get student products (for admin/pending products view)
+  static Future<List<Map<String, dynamic>>> getStudentProducts({
+    String? studentId,
+    String? status,
+    String? productId,
+  }) async {
+    final urls = AfprotechApiConfig.getBaseUrls();
+    String lastError = '';
+
+    for (int i = 0; i < urls.length; i++) {
+      try {
+        String url = '${urls[i]}/backend/afprotechs_get_student_products.php';
+        
+        // Add query parameters
+        List<String> queryParams = [];
+        if (studentId != null && studentId.isNotEmpty) {
+          queryParams.add('student_id=${Uri.encodeComponent(studentId)}');
+        }
+        if (status != null && status.isNotEmpty) {
+          queryParams.add('status=${Uri.encodeComponent(status)}');
+        }
+        if (productId != null && productId.isNotEmpty) {
+          queryParams.add('product_id=${Uri.encodeComponent(productId)}');
+        }
+        
+        if (queryParams.isNotEmpty) {
+          url += '?${queryParams.join('&')}';
+        }
+
+        print('📦 Attempting to get student products from: $url');
+
+        final response = await http
+            .get(
+              Uri.parse(url),
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'Cache-Control': 'no-cache',
+              },
+            )
+            .timeout(const Duration(seconds: 10));
+
+        print('📦 Student products response status: ${response.statusCode}');
+
+        if (response.statusCode == 200) {
+          final Map<String, dynamic> jsonResponse = json.decode(response.body);
+          if (jsonResponse['success'] == true) {
+            final products = List<Map<String, dynamic>>.from(
+              jsonResponse['data'] ?? [],
+            );
+            print('✅ Student products loaded successfully: ${products.length} products');
+            return products;
+          } else {
+            print('⚠️ API returned success=false: ${jsonResponse['message'] ?? 'No message'}');
+            lastError = 'API Error: ${jsonResponse['message'] ?? 'Unknown error'}';
+          }
+        } else {
+          print('❌ HTTP Error: ${response.statusCode}');
+          lastError = 'HTTP ${response.statusCode}: ${response.reasonPhrase}';
+        }
+      } catch (e) {
+        print('Failed to get student products from ${urls[i]}: $e');
+        lastError = e.toString();
+        continue;
+      }
+    }
+
+    throw Exception('Unable to load student products: $lastError');
   }
 }

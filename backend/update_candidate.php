@@ -1,7 +1,6 @@
 <?php
-header('Content-Type: application/json');
 require_once __DIR__ . '/config.php';
-
+header('Content-Type: application/json');
 $mysqli = db_connect();
 if (function_exists('mysqli_report')) { @mysqli_report(MYSQLI_REPORT_OFF); }
 
@@ -252,3 +251,5 @@ if (isset($logo_received)) {
 }
 
 echo json_encode(['success' => true, 'message' => implode(' ', $msgParts)]);
+
+

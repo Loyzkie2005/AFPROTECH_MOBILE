@@ -60,3 +60,5 @@ if ($stmt = $mysqli->prepare($sql)) {
   echo json_encode(['success'=>false,'message'=>'DB error: prepare failed','error'=>$mysqli->error]);
 }
 $mysqli->close();
+
+

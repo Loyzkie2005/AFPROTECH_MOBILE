@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/config.php';
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -9,7 +10,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   exit();
 }
 
-require_once __DIR__ . '/config.php';
 $mysqli = db_connect();
 
 $data = read_json_body();
@@ -52,6 +52,8 @@ if ($affected > 0) {
   http_response_code(404);
   echo json_encode(['success' => false, 'message' => 'Party not found']);
 }
+
+
 
 
 

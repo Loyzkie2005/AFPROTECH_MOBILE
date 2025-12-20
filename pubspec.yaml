@@ -46,6 +46,7 @@ dependencies:
   google_mlkit_barcode_scanning: ^0.11.0
   font_awesome_flutter: ^10.7.0
   shared_preferences: ^2.2.2
+  flutter_image_compress: ^2.3.0
 
 
 

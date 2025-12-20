@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/config.php';
-
 header('Content-Type: application/json');
 
 function respond($statusCode, $payload) {
@@ -134,3 +133,5 @@ try {
 } catch (Throwable $e) {
   respond(500, ['success' => false, 'message' => 'Server error', 'error' => $e->getMessage()]);
 }
+
+

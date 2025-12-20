@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'service/afprotech_api_service.dart';
 import 'controllers/products_controller.dart';
 import '../../services/user_session.dart';
@@ -19,13 +20,93 @@ Widget buildProductImageWidget(
   double? height,
   IconData placeholderIcon = Icons.fastfood,
   double placeholderSize = 40,
+  String? productName,
+  String? productCategory,
 }) {
+  print(
+    '🖼️ buildProductImageWidget called with: ${imageString?.substring(0, imageString.length > 50 ? 50 : imageString.length)}${imageString != null && imageString.length > 50 ? '...' : ''}',
+  );
+
   if (imageString == null || imageString.isEmpty) {
-    return Center(
-      child: Icon(
-        placeholderIcon,
-        size: placeholderSize,
-        color: Colors.grey[400],
+    print('🖼️ No image data provided, showing enhanced placeholder for: ${productName ?? 'Unknown Product'}');
+    
+    // Choose icon based on product category or name
+    IconData categoryIcon = placeholderIcon;
+    Color categoryColor = Colors.grey[400]!;
+    
+    if (productCategory != null || productName != null) {
+      final category = (productCategory ?? '').toLowerCase();
+      final name = (productName ?? '').toLowerCase();
+      
+      if (category.contains('beverage') || name.contains('coffee') || name.contains('tea') || name.contains('juice')) {
+        categoryIcon = Icons.local_cafe;
+        categoryColor = Colors.brown[400]!;
+      } else if (category.contains('dessert') || name.contains('cake') || name.contains('ice cream') || name.contains('sweet')) {
+        categoryIcon = Icons.cake;
+        categoryColor = Colors.pink[400]!;
+      } else if (category.contains('snack') || name.contains('chip') || name.contains('cookie')) {
+        categoryIcon = Icons.cookie;
+        categoryColor = Colors.orange[400]!;
+      } else if (category.contains('meal') || name.contains('rice') || name.contains('chicken') || name.contains('burger')) {
+        categoryIcon = Icons.restaurant;
+        categoryColor = Colors.green[400]!;
+      } else {
+        categoryIcon = Icons.fastfood;
+        categoryColor = Colors.grey[400]!;
+      }
+    }
+    
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            categoryColor.withOpacity(0.1),
+            categoryColor.withOpacity(0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: categoryColor.withOpacity(0.3), width: 1),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            categoryIcon,
+            size: placeholderSize,
+            color: categoryColor,
+          ),
+          if (placeholderSize > 30 && productName != null) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                productName.length > 15 ? '${productName.substring(0, 15)}...' : productName,
+                style: TextStyle(
+                  color: categoryColor.withOpacity(0.8),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ] else if (placeholderSize > 30) ...[
+            const SizedBox(height: 8),
+            Text(
+              'No Image',
+              style: TextStyle(
+                color: categoryColor.withOpacity(0.7),
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -137,8 +218,18 @@ class _MultiUrlImageState extends State<_MultiUrlImage> {
   bool _hasError = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.urls.isNotEmpty) {
+      print('🖼️ Starting image load with ${widget.urls.length} URLs');
+      print('🖼️ First URL: ${widget.urls[0]}');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (_hasError || _currentUrlIndex >= widget.urls.length) {
+      print('🖼️ All URLs failed or no URLs available');
       return Center(
         child: Icon(
           widget.placeholderIcon,
@@ -148,12 +239,18 @@ class _MultiUrlImageState extends State<_MultiUrlImage> {
       );
     }
 
+    final currentUrl = widget.urls[_currentUrlIndex];
+    print(
+      '🖼️ Trying URL ${_currentUrlIndex + 1}/${widget.urls.length}: $currentUrl',
+    );
+
     return Image.network(
-      widget.urls[_currentUrlIndex],
+      currentUrl,
       fit: widget.fit,
       width: widget.width,
       height: widget.height,
       errorBuilder: (context, error, stackTrace) {
+        print('🖼️ Failed to load: $currentUrl - Error: $error');
         // Try next URL if available
         if (_currentUrlIndex < widget.urls.length - 1) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -174,6 +271,7 @@ class _MultiUrlImageState extends State<_MultiUrlImage> {
           );
         } else {
           // All URLs failed
+          print('🖼️ All ${widget.urls.length} URLs failed for image');
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               setState(() {
@@ -185,7 +283,10 @@ class _MultiUrlImageState extends State<_MultiUrlImage> {
         }
       },
       loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
+        if (loadingProgress == null) {
+          print('🖼️ ✅ Successfully loaded: $currentUrl');
+          return child;
+        }
         return Center(
           child: Icon(
             widget.placeholderIcon,
@@ -1871,8 +1972,18 @@ class AfprotechProductsScreen extends StatelessWidget {
                                           final imageBytes =
                                               await selectedImage!
                                                   .readAsBytes();
+
+                                          // Compress the image to reduce size
+                                          final compressedBytes =
+                                              await FlutterImageCompress.compressWithList(
+                                                imageBytes,
+                                                minWidth: 1024,
+                                                minHeight: 1024,
+                                                quality: 70,
+                                              );
+
                                           imageBase64 = base64Encode(
-                                            imageBytes,
+                                            compressedBytes,
                                           );
                                         } catch (e) {
                                           print('Error encoding image: $e');
@@ -2039,6 +2150,10 @@ class AfprotechProductsScreen extends StatelessWidget {
                                                     width: double.infinity,
                                                     child: ElevatedButton(
                                                       onPressed: () {
+                                                        print(
+                                                          'OK button pressed',
+                                                        );
+                                                        // Close the dialog using Get.back()
                                                         Get.back();
                                                       },
                                                       style: ElevatedButton.styleFrom(
@@ -2054,6 +2169,7 @@ class AfprotechProductsScreen extends StatelessWidget {
                                                                 12,
                                                               ),
                                                         ),
+                                                        elevation: 2,
                                                       ),
                                                       child: const Text(
                                                         'OK',
@@ -2069,7 +2185,8 @@ class AfprotechProductsScreen extends StatelessWidget {
                                                 ],
                                               ),
                                             ),
-                                            barrierDismissible: false,
+                                            barrierDismissible:
+                                                true, // Allow tapping outside to dismiss
                                           );
                                         } else {
                                           // Close modal first
@@ -2128,7 +2245,10 @@ class AfprotechProductsScreen extends StatelessWidget {
                                                     width: double.infinity,
                                                     child: ElevatedButton(
                                                       onPressed: () {
-                                                        Get.back();
+                                                        // Close the dialog using Navigator instead of Get.back()
+                                                        Navigator.of(
+                                                          Get.context!,
+                                                        ).pop();
                                                       },
                                                       style: ElevatedButton.styleFrom(
                                                         backgroundColor:
@@ -2222,7 +2342,10 @@ class AfprotechProductsScreen extends StatelessWidget {
                                                   width: double.infinity,
                                                   child: ElevatedButton(
                                                     onPressed: () {
-                                                      Get.back();
+                                                      // Close the dialog using Navigator instead of Get.back()
+                                                      Navigator.of(
+                                                        Get.context!,
+                                                      ).pop();
                                                     },
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
@@ -2996,6 +3119,8 @@ class AfprotechProductsScreen extends StatelessWidget {
                       child: buildProductImageWidget(
                         product['product_image'],
                         fit: BoxFit.cover,
+                        productName: product['product_name'],
+                        productCategory: product['product_category'],
                       ),
                     ),
                   ),
@@ -3964,6 +4089,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 height: 250,
                                 placeholderIcon: Icons.fastfood,
                                 placeholderSize: 80,
+                                productName: product['product_name'],
+                                productCategory: product['product_category'],
                               ),
                             ),
                           ),

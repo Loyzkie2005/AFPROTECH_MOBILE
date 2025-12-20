@@ -1,7 +1,5 @@
 <?php
 header('Content-Type: application/json');
-require_once __DIR__ . '/config.php';
-
 $health = [
   'success' => true,
   'service' => 'centralized_societree backend',
@@ -39,3 +37,4 @@ try {
 }
 
 echo json_encode($health);
+

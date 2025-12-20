@@ -32,3 +32,5 @@ while ($row = $res->fetch_assoc()) { $items[] = $row; }
 $stmt->close();
 
 echo json_encode(['success'=>true, 'notifications'=>$items]);
+
+

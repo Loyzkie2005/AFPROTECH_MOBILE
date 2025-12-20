@@ -1,6 +1,6 @@
 <?php
-header('Content-Type: application/json');
 require_once __DIR__ . '/config.php';
+header('Content-Type: application/json');
 $out = ['success'=>false,'message'=>null];
 try {
   $mysqli = db_connect();
@@ -35,3 +35,5 @@ try {
   $out['message'] = $e->getMessage();
 }
 echo json_encode($out);
+
+

@@ -50,7 +50,9 @@ class _QrScannerPageState extends State<QrScannerPage>
   Future<void> _recordAttendance(String studentId) async {
     if (_isProcessing) return;
 
-    setState(() => _isProcessing = true);
+    if (mounted) {
+      setState(() => _isProcessing = true);
+    }
 
     try {
       // First, check if attendance is still open
@@ -89,8 +91,8 @@ class _QrScannerPageState extends State<QrScannerPage>
           _showErrorSnackbar(
             'Attendance is closed. Cannot record attendance at this time.',
           );
+          setState(() => _isProcessing = false);
         }
-        setState(() => _isProcessing = false);
         return;
       }
 
@@ -169,7 +171,9 @@ class _QrScannerPageState extends State<QrScannerPage>
       debugPrint('❌ Attendance error: $e');
       _showErrorSnackbar('Error: $e');
     } finally {
-      setState(() => _isProcessing = false);
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
       // Reset last scanned code after a short delay to allow scanning different codes
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
@@ -545,7 +549,9 @@ class _QrScannerPageState extends State<QrScannerPage>
     }
 
     // Update last scanned code
-    setState(() => _lastScannedCode = code);
+    if (mounted) {
+      setState(() => _lastScannedCode = code);
+    }
     debugPrint("📱 QR Code RAW: $code");
 
     // Extract student ID from QR code - handle various formats

@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/config.php';
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   http_response_code(405);
   echo json_encode(['success' => false, 'message' => 'Method not allowed']);
@@ -28,3 +27,5 @@ if ($stmt = $mysqli->prepare('DELETE FROM user_notifications WHERE id = ? AND st
 }
 http_response_code(500);
 echo json_encode(['success'=>false,'message'=>'DB error']);
+
+

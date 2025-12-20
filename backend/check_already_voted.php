@@ -1,7 +1,7 @@
 <?php
+require_once __DIR__ . '/config.php';
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-require_once __DIR__ . '/config.php';
 $mysqli = db_connect();
 
 function respond($ok, $extra = []) {
@@ -34,3 +34,5 @@ if ($stmt = $mysqli->prepare('SELECT 1 FROM votes WHERE student_id = ? LIMIT 1')
 }
 
 respond(true, ['already_voted' => $already]);
+
+

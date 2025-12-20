@@ -94,3 +94,5 @@ if (count($items) === 0) {
 }
 
 echo json_encode(['success'=>true, 'notifications'=>$items]);
+
+

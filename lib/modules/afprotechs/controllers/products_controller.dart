@@ -36,9 +36,14 @@ class ProductsController extends GetxController {
     super.onInit();
     // Ensure we start with 'All' category selected
     selectedCategory.value = 'All';
-    loadProducts();
     loadFavorites();
     loadUserOrders();
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    loadProducts();
   }
 
   // Get the favorites key for the current user

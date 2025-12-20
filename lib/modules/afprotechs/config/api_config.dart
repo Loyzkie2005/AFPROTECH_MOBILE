@@ -1,7 +1,7 @@
 class AfprotechApiConfig {
   // Production mode - set to true when deploying to production
   static const bool isProduction = true; // Set to false for development
-  
+
   // Primary server (online database server) - ALWAYS FIRST
   static const String onlineBaseUrl = 'http://103.125.219.236';
 
@@ -59,12 +59,14 @@ class AfprotechApiConfig {
   static List<String> getBaseUrls() {
     if (isProduction) {
       // In production, ONLY use online servers - NO LOCAL SERVERS
+      // Updated to match your actual server structure (files in /var/www/html/centralized_societree/backend/)
       return [
-        'http://103.125.219.236/societrees_web',
+        'http://103.125.219.236/centralized_societree',
         'http://103.125.219.236',
         'http://103.125.219.236/public_html',
         'http://103.125.219.236/htdocs',
         'http://103.125.219.236/www',
+        'http://103.125.219.236/societrees_web',
       ];
     } else {
       // In development, use all servers
@@ -80,37 +82,33 @@ class AfprotechApiConfig {
   ];
 
   // API endpoints
-  static const String eventsEndpoint =
-      '/modules/afprotech/backend/afprotechs_get_events.php';
+  static const String eventsEndpoint = '/backend/afprotechs_get_events.php';
   static const String createEventEndpoint =
-      '/modules/afprotech/backend/afprotechs_create_event.php';
+      '/backend/afprotechs_create_event.php';
   static const String updateEventEndpoint =
-      '/modules/afprotech/backend/afprotechs_update_event.php';
+      '/backend/afprotechs_update_event.php';
   static const String deleteEventEndpoint =
-      '/modules/afprotech/backend/afprotechs_delete_event.php';
+      '/backend/afprotechs_delete_event.php';
   static const String announcementsEndpoint =
-      '/modules/afprotech/backend/afprotechs_get_announcements.php';
-  static const String countdownEndpoint =
-      '/modules/afprotech/backend/afprotechs_countdown.php';
+      '/backend/afprotechs_get_announcements.php';
+  static const String countdownEndpoint = '/backend/afprotechs_countdown.php';
   static const String setCountdownEndpoint =
-      '/modules/afprotech/backend/afprotechs_set_countdown.php';
+      '/backend/afprotechs_set_countdown.php';
   static const String stopCountdownEndpoint =
-      '/modules/afprotech/backend/afprotechs_stop_countdown.php';
+      '/backend/afprotechs_stop_countdown.php';
   static const String recordAttendanceEndpoint =
-      '/modules/afprotech/backend/afprotechs_record_attendance.php';
-  static const String testConnectionEndpoint =
-      '/modules/afprotech/backend/test_connection.php';
-  static const String productsEndpoint =
-      '/modules/afprotech/backend/afprotechs_get_products.php';
+      '/backend/afprotechs_record_attendance.php';
+  static const String testConnectionEndpoint = '/backend/test_connection.php';
+  static const String productsEndpoint = '/backend/afprotechs_get_products.php';
   static const String searchStudentsEndpoint =
-      '/modules/afprotech/backend/afprotechs_search_students.php';
+      '/backend/afprotechs_search_students.php';
 
   // Get full URL for specific endpoint and server
   static String getUrl(String server, String endpoint) => '$server$endpoint';
 
   // Get all possible URLs for an endpoint
   static List<String> getEventsUrls() {
-    List<String> urls = allServers
+    List<String> urls = getBaseUrls()
         .map((server) => getUrl(server, eventsEndpoint))
         .toList();
     // Add direct backend URLs as fallback
@@ -135,20 +133,24 @@ class AfprotechApiConfig {
 
   static List<String> getCountdownUrls() =>
       getBaseUrls().map((server) => getUrl(server, countdownEndpoint)).toList();
-  static List<String> getSetCountdownUrls() =>
-      getBaseUrls().map((server) => getUrl(server, setCountdownEndpoint)).toList();
+  static List<String> getSetCountdownUrls() => getBaseUrls()
+      .map((server) => getUrl(server, setCountdownEndpoint))
+      .toList();
   static List<String> getStopCountdownUrls() => getBaseUrls()
       .map((server) => getUrl(server, stopCountdownEndpoint))
       .toList();
   static List<String> getRecordAttendanceUrls() => getBaseUrls()
       .map((server) => getUrl(server, recordAttendanceEndpoint))
       .toList();
-  static List<String> getCreateEventUrls() =>
-      getBaseUrls().map((server) => getUrl(server, createEventEndpoint)).toList();
-  static List<String> getUpdateEventUrls() =>
-      getBaseUrls().map((server) => getUrl(server, updateEventEndpoint)).toList();
-  static List<String> getDeleteEventUrls() =>
-      getBaseUrls().map((server) => getUrl(server, deleteEventEndpoint)).toList();
+  static List<String> getCreateEventUrls() => getBaseUrls()
+      .map((server) => getUrl(server, createEventEndpoint))
+      .toList();
+  static List<String> getUpdateEventUrls() => getBaseUrls()
+      .map((server) => getUrl(server, updateEventEndpoint))
+      .toList();
+  static List<String> getDeleteEventUrls() => getBaseUrls()
+      .map((server) => getUrl(server, deleteEventEndpoint))
+      .toList();
   static List<String> getTestConnectionUrls() => getBaseUrls()
       .map((server) => getUrl(server, testConnectionEndpoint))
       .toList();

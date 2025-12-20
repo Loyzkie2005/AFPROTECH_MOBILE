@@ -46,3 +46,5 @@ $id = $ins->insert_id;
 $ins->close();
 
 echo json_encode(['success'=>$ok, 'id'=>$id]);
+
+

@@ -80,3 +80,5 @@ if ($sel = $mysqli->prepare('SELECT id, otp_code, otp_expires_at FROM users WHER
   echo json_encode(['success'=>false,'message'=>'DB error: prepare failed','error'=>$mysqli->error]);
 }
 $mysqli->close();
+
+

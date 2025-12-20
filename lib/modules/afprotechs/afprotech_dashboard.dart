@@ -53,6 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String countdownSeconds = "00";
   DateTime? countdownEndTime;
   Timer? countdownTimer;
+  Timer? countdownRefreshTimer; // Periodic refresh timer
 
   final Color navyBlue = const Color(0xFF000080);
 
@@ -62,12 +63,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadEvents();
     _loadAnnouncements();
     _loadProducts();
-    _loadCountdown();
+    _loadCountdown(showLoading: true);
+    _startCountdownRefreshTimer();
   }
 
   @override
   void dispose() {
     countdownTimer?.cancel();
+    countdownRefreshTimer?.cancel();
     super.dispose();
   }
 
@@ -141,9 +144,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _loadCountdown() async {
+  Future<void> _loadCountdown({bool showLoading = true}) async {
     try {
       final urls = AfprotechApiConfig.getCountdownUrls();
+      print(
+        '🔄 Trying ${urls.length} countdown URLs: ${urls.take(3).toList()}...',
+      );
 
       for (String url in urls) {
         try {
@@ -184,7 +190,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     countdownMinutes = minutes.toString().padLeft(2, '0');
                     countdownSeconds = seconds.toString().padLeft(2, '0');
                     isCountdownActive = true;
-                    isLoadingCountdown = false;
+                    if (showLoading) isLoadingCountdown = false;
                   });
                 }
                 print(
@@ -204,7 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     isLoadingCountdown = false;
                   });
                 }
-                print('⏰ Countdown expired');
+                print('⏰ Countdown expired - showing 00:00:00');
                 return;
               }
             } else {
@@ -216,20 +222,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   countdownMinutes = "00";
                   countdownSeconds = "00";
                   isCountdownActive = false;
-                  isLoadingCountdown = false;
+                  if (showLoading) isLoadingCountdown = false;
                 });
               }
-              print('📭 No active countdown');
+              print('📭 No active countdown from server');
               return;
             }
           }
         } catch (e) {
-          print('❌ Error loading countdown: $e');
+          print('❌ Error loading countdown from $url: $e');
           continue; // Try next URL
         }
       }
 
-      // All servers failed
+      // All servers failed - show inactive countdown
       print('❌ Error loading countdown: All servers failed');
       if (mounted) {
         setState(() {
@@ -237,7 +243,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           countdownMinutes = "00";
           countdownSeconds = "00";
           isCountdownActive = false;
-          isLoadingCountdown = false;
+          if (showLoading) isLoadingCountdown = false;
         });
       }
     } catch (e) {
@@ -248,7 +254,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           countdownMinutes = "00";
           countdownSeconds = "00";
           isCountdownActive = false;
-          isLoadingCountdown = false;
+          if (showLoading) isLoadingCountdown = false;
         });
       }
     }
@@ -291,6 +297,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  void _startCountdownRefreshTimer() {
+    // Cancel any existing refresh timer
+    countdownRefreshTimer?.cancel();
+
+    // Refresh countdown from server every 30 seconds to catch updates from web
+    countdownRefreshTimer = Timer.periodic(const Duration(seconds: 30), (
+      timer,
+    ) {
+      _loadCountdown(showLoading: false);
+    });
+  }
+
   Future<void> _refreshDashboard() async {
     // Don't set all loading states at once to avoid unnecessary rebuilds
     final futures = <Future<void>>[];
@@ -312,7 +330,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     if (!isLoadingCountdown) {
       setState(() => isLoadingCountdown = true);
-      futures.add(_loadCountdown());
+      futures.add(_loadCountdown(showLoading: true));
     }
 
     if (futures.isNotEmpty) {
@@ -1752,6 +1770,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                    ] else ...[
+                      const SizedBox(height: 12),
+                      // Subtitle text when no countdown
+                      Text(
+                        "No active attendance session",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -1773,14 +1802,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       );
                     }
                   : null,
-              child: Text(
-                isCountdownActive ? "Attend Now" : "Attendance Closed",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: isCountdownActive ? Colors.white : Colors.grey[700],
-                ),
-              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isCountdownActive
                     ? const Color.fromARGB(255, 214, 152, 8)
@@ -1788,6 +1809,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 elevation: isCountdownActive ? 3 : 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                isCountdownActive ? "Attend Now" : "Attendance Closed",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isCountdownActive ? Colors.white : Colors.grey[700],
                 ),
               ),
             ),

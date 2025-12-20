@@ -1,8 +1,7 @@
 <?php
+require_once __DIR__ . '/config.php';
 // Streams a candidate photo by student_id or full name.
 // Priority: DB (candidates_registration.photo_blob/photo_mime). Fallback: filesystem uploads/candidates.
-
-require_once __DIR__ . '/config.php';
 
 $baseDir = __DIR__ . '/uploads/candidates';
 $exts = ['jpg','jpeg','png','webp'];
@@ -131,3 +130,5 @@ foreach ($candidates as $base) {
 
 http_response_code(404);
 echo json_encode(['success' => false, 'message' => 'Photo not found']);
+
+

@@ -50,3 +50,5 @@ if ($res = $mysqli->query($sql)) {
   echo json_encode(['success' => false, 'message' => 'Database error', 'error' => $mysqli->error]);
 }
 $mysqli->close();
+
+

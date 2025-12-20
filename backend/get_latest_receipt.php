@@ -39,3 +39,5 @@ echo json_encode([
   'total_selections' => (int)$row['total_selections'],
   'created_at' => $row['created_at'],
 ]);
+
+

@@ -1,7 +1,6 @@
 <?php
-header('Content-Type: application/json');
 require_once __DIR__ . '/config.php';
-
+header('Content-Type: application/json');
 $mysqli = db_connect();
 // Ensure mysqli does not throw exceptions that leak HTML stack traces
 if (function_exists('mysqli_report')) { @mysqli_report(MYSQLI_REPORT_OFF); }
@@ -295,3 +294,5 @@ try {
 
 $stmt->close();
 echo json_encode(['success' => true, 'message' => 'Candidate registered']);
+
+

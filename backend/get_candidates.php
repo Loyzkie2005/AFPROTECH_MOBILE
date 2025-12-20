@@ -1,7 +1,7 @@
 <?php
+require_once __DIR__ . '/config.php';
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-require_once __DIR__ . '/config.php';
 $mysqli = db_connect();
 
 // Fetch candidates from candidates_registration table (include party fields)
@@ -36,3 +36,5 @@ while ($row = $res->fetch_assoc()) {
 $res->free();
 
 echo json_encode(['success' => true, 'candidates' => $candidates]);
+
+

@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/config.php';
-
 $mysqli = db_connect();
 if (function_exists('mysqli_report')) { @mysqli_report(MYSQLI_REPORT_OFF); }
 
@@ -86,3 +85,5 @@ foreach ($exts as $ext) {
 http_response_code(404);
 header('Content-Type: application/json');
 echo json_encode(['success' => false, 'message' => 'Not found']);
+
+

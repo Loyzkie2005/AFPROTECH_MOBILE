@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'afprotech_create_event.dart';
 import 'service/afprotech_api_service.dart';
 
 class EventsScreen extends StatefulWidget {
@@ -43,54 +44,70 @@ class _EventsScreenState extends State<EventsScreen> {
     }
   }
 
+  Future<void> _navigateToCreateEvent() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const CreateEventScreen()),
+    );
+
+    // If event was created successfully, refresh the events list
+    if (result == true) {
+      _loadEvents();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: widget.showHeader ? AppBar(
-        backgroundColor: Colors.white,
-        elevation: 2,
-        shadowColor: Colors.black.withValues(alpha: 0.1),
-        titleSpacing: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: navyBlue),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(right: 8),
-              child: Image.asset(
-                'assets/images/AFPROTECH.png',
-                height: 40,
-                width: 40,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.event,
-                  color: navyBlue,
-                  size: 30,
-                ),
+      appBar: widget.showHeader
+          ? AppBar(
+              backgroundColor: Colors.white,
+              elevation: 2,
+              shadowColor: Colors.black.withValues(alpha: 0.1),
+              titleSpacing: 0,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: navyBlue),
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'AFPROTECH',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Poppins',
-                  fontWeight: FontWeight.bold,
-                  color: navyBlue,
-                  letterSpacing: 1.0,
-                ),
-                overflow: TextOverflow.ellipsis,
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    child: Image.asset(
+                      'assets/images/AFPROTECH.png',
+                      height: 40,
+                      width: 40,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(Icons.event, color: navyBlue, size: 30),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'AFPROTECH',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.bold,
+                        color: navyBlue,
+                        letterSpacing: 1.0,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-      ) : null,
+            )
+          : null,
       body: _buildContent(),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _navigateToCreateEvent,
+        backgroundColor: navyBlue,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
     );
   }
 
@@ -144,9 +161,7 @@ class _EventsScreenState extends State<EventsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(
-            color: Colors.orange,
-          ),
+          CircularProgressIndicator(color: Colors.orange),
           const SizedBox(height: 16),
           Text(
             "Loading Events...",
@@ -165,14 +180,17 @@ class _EventsScreenState extends State<EventsScreen> {
     return RefreshIndicator(
       onRefresh: _loadEvents,
       child: Column(
-        children: _events.map((event) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: _buildEventCard(event),
-        )).toList(),
+        children: _events
+            .map(
+              (event) => Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _buildEventCard(event),
+              ),
+            )
+            .toList(),
       ),
     );
   }
-
 
   Widget _buildErrorContainer() {
     return Container(
@@ -193,11 +211,7 @@ class _EventsScreenState extends State<EventsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: 64,
-            color: Colors.red[400],
-          ),
+          Icon(Icons.error_outline, size: 64, color: Colors.red[400]),
           const SizedBox(height: 16),
           Text(
             "Failed to Load Events",
@@ -210,10 +224,7 @@ class _EventsScreenState extends State<EventsScreen> {
           const SizedBox(height: 8),
           Text(
             _errorMessage ?? "Unknown error occurred",
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[500],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -249,11 +260,7 @@ class _EventsScreenState extends State<EventsScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.event_note,
-            size: 64,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.event_note, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             "No Events Available",
@@ -266,10 +273,7 @@ class _EventsScreenState extends State<EventsScreen> {
           const SizedBox(height: 8),
           Text(
             "Check back later for upcoming events",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[500],
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey[500]),
           ),
         ],
       ),
@@ -348,7 +352,11 @@ class _EventsScreenState extends State<EventsScreen> {
           if (startDate != null) ...[
             Row(
               children: [
-                const Icon(Icons.calendar_today, size: 16, color: Colors.orange),
+                const Icon(
+                  Icons.calendar_today,
+                  size: 16,
+                  color: Colors.orange,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   _formatDate(startDate),
@@ -362,7 +370,8 @@ class _EventsScreenState extends State<EventsScreen> {
             ),
             const SizedBox(height: 8),
           ],
-          if (event['event_location'] != null && event['event_location'].toString().isNotEmpty) ...[
+          if (event['event_location'] != null &&
+              event['event_location'].toString().isNotEmpty) ...[
             Row(
               children: [
                 const Icon(Icons.location_on, size: 16, color: Colors.orange),
@@ -401,7 +410,7 @@ class _EventsScreenState extends State<EventsScreen> {
   Widget _buildStatusBadge(String status) {
     Color backgroundColor;
     Color textColor;
-    
+
     switch (status.toLowerCase()) {
       case 'ongoing':
         backgroundColor = Colors.green;
@@ -421,7 +430,7 @@ class _EventsScreenState extends State<EventsScreen> {
         textColor = Colors.white;
         break;
     }
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -445,14 +454,22 @@ class _EventsScreenState extends State<EventsScreen> {
     try {
       final date = DateTime.parse(dateString);
       final months = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
       ];
       return '${months[date.month - 1]} ${date.day}, ${date.year}';
     } catch (e) {
       return 'Date TBA';
     }
   }
-
-
 }
